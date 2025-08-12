@@ -67,11 +67,14 @@ class FileTextResource(TextResource):
 
     def __init__(self, config: Config):
         self.config = config
-        super().__init__(config)
+        # Don't call super().__init__() here since we don't have text yet
+        self.text = None
+        self.chunker = None
     
     async def setup(self):
         self.text = open(self.config.path).read()
-        await super().setup()
+        # Now we can initialize the chunker with the loaded text
+        self.chunker = self.config.chunker.instantiate(text=self.text)
 
 
 class BaseStructuredResource(Resource, ABC):
